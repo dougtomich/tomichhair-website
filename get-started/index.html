@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Your salon website | Tomich Hair</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f5ef;color:#2a231f;font:16px/1.5 system-ui}main,header div{max-width:660px;margin:auto;padding:30px 22px}header{background:#201c19;color:#fff8ed}small,b{letter-spacing:2px;font-size:12px;font-weight:650}small{color:#eac499}h1,h2{font:normal clamp(36px,6vw,52px)/1.06 Georgia;margin:24px 0 12px}h2{font-size:30px;margin:8px 0}p{margin:8px 0 16px}section{padding-bottom:28px}b{color:#865129}label{display:block;font-weight:600;margin:18px 0 6px}input,textarea,button{font:inherit;width:100%;padding:13px;border-radius:9px;border:1px solid #c9beb2;background:white;color:inherit}textarea{min-height:100px}button{background:#30251f;color:white;cursor:pointer;margin-top:14px;font-weight:600}button:hover{background:#764829}input[type=checkbox]{width:20px;height:20px;vertical-align:middle}#pics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}aside{background:#ede4d7;padding:18px;border-radius:12px;overflow-wrap:anywhere}a{color:inherit}summary{cursor:pointer}details{margin-top:18px}
+</style>
+<header><div><small>TOMICH HAIR &nbsp; / &nbsp; STUDIO</small><h1>Let’s build your salon website.</h1>Share your salon details and a few favorite photos. No need to crop, rename or organize them.</div></header>
+<main><form id="intake">
+<section><b>01 &nbsp; THE BASICS</b><h2>Tell us about your salon</h2>
+<label for="salon">Salon name</label><input id="salon" autocomplete="organization" required maxlength="90">
+<label for="contact">Your name and best way to reach you</label><input id="contact" placeholder="Name and phone or email" required maxlength="140">
+<label for="book">How should customers book?</label><input id="book" required placeholder="Booking link, Instagram handle or phone" maxlength="250">
+<label for="menu">Services and starting prices</label><textarea id="menu" required placeholder="Paste your menu or a link to it." maxlength="650"></textarea>
+<label for="locationInfo">Service area and hours (optional)</label><textarea id="locationInfo" placeholder="Missouri City, TX · Tue–Sat, by appointment" maxlength="200"></textarea></section>
+<section><b>02 &nbsp; YOUR WORK</b><h2>Choose your favorite photos</h2><p>Pick 6–12 if you have them. Fewer are fine. You can also send photos later.</p>
+<input id="photos" aria-label="Salon photos" type="file" multiple accept="image/*"><p id="count" role="status"></p><div id="pics"></div>
+<label><input type="checkbox" required> I have permission to use the photos I share on my website, including consent from anyone shown.</label></section>
+<aside><b>03 &nbsp; SEND TO DOUG</b><p>Nothing uploads automatically. Choose Mail in your phone’s share menu, address it to <strong>doug@tomich.co</strong> and check the details and attachments before sending.</p>
+<button id="send">Share details and photos</button><p id="status" role="status"></p>
+<details id="backup"><summary>Prefer email or having trouble?</summary><p>Open a draft addressed to Doug, then attach the photos yourself. You can send them in smaller batches.</p><button type="button" id="draft">Open email draft without photos</button></details></aside></form></main>
+<script>
+const el=id=>document.getElementById(id),form=el('intake'),photos=el('photos'),statusLine=el('status');
+let urls=[];
+photos.onchange=()=>{
+urls.forEach(url=>URL.revokeObjectURL(url));urls=[];el('pics').replaceChildren();
+const files=[...photos.files];
+photos.setCustomValidity(files.length>12?'Choose up to 12 photos.':'');
+el('count').textContent=files.length+' selected · '+(files.reduce((s,f)=>s+f.size,0)/1e6).toFixed(1)+' MB'+(files.length>12?' — please choose up to 12.':'');
+for(const f of files.slice(0,12)){const img=new Image();img.alt=f.name;img.src=URL.createObjectURL(f);urls.push(img.src);el('pics').append(img)}
+};
+function data(){return {title:'Website for '+el('salon').value,text:['salon','contact','book','menu','locationInfo'].map(id=>el(id).labels[0].textContent+'\n'+el(id).value).join('\n\n')}}
+el('draft').onclick=()=>{if(form.reportValidity()){const d=data();location.href='mailto:doug@tomich.co?subject='+encodeURIComponent(d.title)+'&body='+encodeURIComponent(d.text)}};
+form.onsubmit=async e=>{e.preventDefault();const d=data();if(photos.files.length)d.files=[...photos.files];try{
+if(!navigator.share||!navigator.canShare?.(d))throw Error();
+await navigator.share(d);statusLine.textContent='Check your sent mail to confirm delivery. This page cannot verify receipt.';
+}catch(err){statusLine.textContent=err.name==='AbortError'?'Sharing canceled.':'Use the email option below and attach photos manually.';el('backup').open=true}};
+</script></html>
